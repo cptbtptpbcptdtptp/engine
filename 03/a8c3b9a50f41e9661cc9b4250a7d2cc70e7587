@@ -12,6 +12,12 @@ packages/world-planning/src/world/SeedWorldShaderWarmup.ts
   h_ddbf152d31b140 478-502
 world/tests/seed-world/SeedWorldRendererWarmup.spec.ts
   h_ddbf152d31b140 1-2,146-180
+packages/runtime-editor/src/runtime-editor/scripts/runtime-script-environment.ts
+  h_ddbf152d31b140 21
+packages/water/src/water/runtime/river/RiverMaterialFactory.ts
+  h_ddbf152d31b140 81-82
+world/vite.config.mjs
+  h_ddbf152d31b140 36
 ---
 {
   "schema_version": "authorship/3.0.0",
