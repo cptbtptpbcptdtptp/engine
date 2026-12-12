@@ -15,6 +15,11 @@ world/scripts/tests/mesh-brotli.test.mjs
   "git_ai_version": "1.7.4",
   "base_commit_sha": "af48415f6d8aed81d17ba6c9396f17863bdfe420",
   "prompts": {},
+  "humans": {
+    "h_ddbf152d31b140": {
+      "author": "詹应威 <njktsmshh@163.com>"
+    }
+  },
   "sessions": {
     "s_147482a53e9f64": {
       "agent_id": {
