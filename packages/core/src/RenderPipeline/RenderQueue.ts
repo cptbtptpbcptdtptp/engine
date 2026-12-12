@@ -105,7 +105,7 @@ export class RenderQueue {
 
         const mask = overrideStates
           ? undefined
-          : maskManager._prepareMask(context, pipelineStageTagValue, curElement, shaderPass, j, compileMacros);
+          : maskManager._prepareMask(context, pipelineStageTagValue, curElement, shaderPass, j);
         if (mask === false) continue;
 
         const maskMacro = mask?.shaderMacro;
@@ -213,12 +213,9 @@ export class RenderQueue {
             const count = Math.min(maxCount, totalCount - start);
             instanceBuffer.upload(instancedRenderers, start, count);
             primitive.instanceCount = count;
-            if (mask?.draw) mask.draw(context, curElement, program);
-            else rhi.drawPrimitive(primitive, subPrimitive, program);
+            rhi.drawPrimitive(primitive, subPrimitive, program);
           }
           primitive.instanceCount = 0;
-        } else if (mask?.draw) {
-          mask.draw(context, curElement, program);
         } else {
           rhi.drawPrimitive(curElement.primitive, curElement.subPrimitive, program);
         }

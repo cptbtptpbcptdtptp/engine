@@ -167,11 +167,6 @@ export class ShaderPass extends ShaderPart {
       instanceLayout = injected.instanceLayout;
     }
 
-    let fragmentExtensions = "";
-    for (const macro of shaderMacroList) {
-      if (macro._transformFragment) fragmentSource = macro._transformFragment(fragmentSource);
-      if (macro._fragmentExtension) fragmentExtensions += `#extension ${macro._fragmentExtension} : require\n`;
-    }
     const versionStr = "#version 300 es";
 
     return {
@@ -179,7 +174,6 @@ export class ShaderPass extends ShaderPart {
         ${vertexSource}
       `,
       fragmentSource: ` ${versionStr}
-        ${fragmentExtensions}
         ${precisionStr}
         ${fragmentSource}
       `,

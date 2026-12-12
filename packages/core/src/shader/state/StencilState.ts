@@ -92,19 +92,24 @@ export class StencilState extends DataObject {
 
   /** @internal A zero-only write still requires a handoff, but leaves cleared attachment bits available. */
   _getWriteMask(trackNonzeroContents = false): number {
+    const frontFail = this.failOperationFront;
+    const backFail = this.failOperationBack;
+    const frontPass = Math.max(this.passOperationFront, this.zFailOperationFront);
+    const backPass = Math.max(this.passOperationBack, this.zFailOperationBack);
+    if (!(frontFail | backFail | frontPass | backPass)) return 0;
+
+    const { Always, Never } = CompareFunction;
     const operation = Math.max(
-      this.passOperationFront,
-      this.passOperationBack,
-      this.failOperationFront,
-      this.failOperationBack,
-      this.zFailOperationFront,
-      this.zFailOperationBack
+      this.compareFunctionFront === Always ? StencilOperation.Keep : frontFail,
+      this.compareFunctionBack === Always ? StencilOperation.Keep : backFail,
+      this.compareFunctionFront === Never ? StencilOperation.Keep : frontPass,
+      this.compareFunctionBack === Never ? StencilOperation.Keep : backPass
     );
     if (operation === StencilOperation.Keep) return 0;
-    if (trackNonzeroContents && operation <= StencilOperation.Replace) {
-      if (operation === StencilOperation.Zero || (this.referenceValue | 0) <= 0) return 0;
-    }
-    return this.writeMask & 0xff;
+    const mask = this.writeMask & 0xff;
+    if (!trackNonzeroContents || operation > StencilOperation.Replace) return mask;
+    // WebGL converts ref to GLint, then clamps it to the stencil attachment's unsigned range.
+    return operation === StencilOperation.Zero ? 0 : mask & Math.min(255, Math.max(0, this.referenceValue | 0));
   }
 
   /**

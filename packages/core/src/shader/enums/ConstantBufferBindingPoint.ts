@@ -3,6 +3,5 @@
  * Constant buffer binding point allocation.
  */
 export enum ConstantBufferBindingPoint {
-  RendererInstance = 0,
-  SpriteMaskCoverage = 1
+  RendererInstance = 0
 }

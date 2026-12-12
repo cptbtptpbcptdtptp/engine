@@ -68,11 +68,6 @@ export class ShaderMacro {
     }
   }
 
-  /** @internal Optional fragment specialization for an engine-provided shader variant. */
-  declare _transformFragment?: (source: string) => string;
-  /** @internal Required GLSL extension for this variant. */
-  declare _fragmentExtension?: string;
-
   /** Name. */
   readonly name: string;
   /** Value. */

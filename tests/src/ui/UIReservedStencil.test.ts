@@ -14,7 +14,7 @@ function stencilShader(name: string, write: boolean): Shader {
       DepthState = { WriteEnabled = false; }
       RasterState = { CullMode = CullMode.Off; }
       StencilState = {
-        Enabled = true; ReferenceValue = 165; Mask = 255; WriteMask = ${write ? 255 : 0};
+        Enabled = true; ReferenceValue = 255; Mask = 255; WriteMask = ${write ? 255 : 0};
         CompareFunctionFront = CompareFunction.${compare}; CompareFunctionBack = CompareFunction.${compare};
         PassOperationFront = StencilOperation.${operation}; PassOperationBack = StencilOperation.${operation};
       }
@@ -31,7 +31,7 @@ function stencilShader(name: string, write: boolean): Shader {
 it.each([2, 8])("clips %i Sprite masks without overwriting material stencil bits", async (count) => {
   const f = await createFixture(CanvasRenderMode.WorldSpace, { shaderCompiler: new ShaderCompiler() });
   f.ui.getComponent(UICanvas)!.referenceResolutionPerUnit = 100;
-  // Reserve all bits by writing 0xa5 across the left portion of the receiver.
+  // Reserve all bits by writing 0xff across the left portion of the receiver.
   const writer = addImage(f, f.ui, 72, 112, -8);
   writer.setMaterial(new Material(f.engine, stencilShader(`Test/ReservedWriter${count}`, true)));
 
@@ -60,7 +60,7 @@ it.each([2, 8])("clips %i Sprite masks without overwriting material stencil bits
   }
   addImage(f, parent, 120, 120);
 
-  // Read 0xa5 back through a stencil comparison. This strip crosses both mask halves.
+  // Read 0xff back through a stencil comparison. This strip crosses both mask halves.
   const reader = addImage(f, f.ui, 128, 12);
   reader.entity.transform.setPosition(0, 20, 0);
   reader.setMaterial(new Material(f.engine, stencilShader(`Test/ReservedReader${count}`, false)));

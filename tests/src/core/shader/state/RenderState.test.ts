@@ -175,11 +175,34 @@ describe("RenderState per-property priority", () => {
         expect(state._getWriteMask()).toBe(0x81);
         expect(state._getWriteMask(true)).toBe(0);
       }
-      state.referenceValue = 255;
-      expect(state._getWriteMask(true)).toBe(0x81);
+      for (const [reference, bits] of [
+        [128.5, 0x80],
+        [-1, 0],
+        [256, 0x81],
+        [0x100000001, 1]
+      ]) {
+        state.referenceValue = reference;
+        expect(state._getWriteMask()).toBe(0x81);
+        expect(state._getWriteMask(true)).toBe(bits);
+      }
       state.referenceValue = 0;
       state.zFailOperationBack = StencilOperation.Invert;
       expect(state._getWriteMask(true)).toBe(0x81);
+    });
+
+    it("ignores unreachable operations independently on each face", () => {
+      const state = new StencilState();
+      state.referenceValue = 0x80;
+      state.compareFunctionBack = CompareFunction.Never;
+      state.failOperationFront = StencilOperation.Invert;
+      state.passOperationBack = state.zFailOperationBack = StencilOperation.Invert;
+      expect(state._getWriteMask()).toBe(0);
+      expect(state._getWriteMask(true)).toBe(0);
+      state.failOperationBack = StencilOperation.Replace;
+      expect(state._getWriteMask()).toBe(0xff);
+      expect(state._getWriteMask(true)).toBe(0x80);
+      state.compareFunctionFront = CompareFunction.Equal;
+      expect(state._getWriteMask(true)).toBe(0xff);
     });
 
     it("applies a temporary stencil read mask and restores the material mask", () => {
